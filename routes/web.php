@@ -1,27 +1,40 @@
 <?php
+
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TeacherController;
+use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
-Route::resource('courses', \App\Http\Controllers\CourseController::class)
-     ->middleware(['auth']);
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+*/
 
+// 1. Public Route
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
-// ... existing routes ...
+// 2. Protected Routes (Must be logged in to access)
+Route::middleware(['auth', 'verified'])->group(function () {
+    
+    // Dashboard
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard');
 
-// Course Management Routes, protected by the 'auth' middleware
+    // Course Management (Full CRUD)
+    Route::resource('courses', CourseController::class);
 
+    // Teacher Management (List and Add only)
+    Route::resource('teachers', TeacherController::class)->only(['index', 'create', 'store']);
 
-Route::resource('courses', CourseController::class)
-    ->middleware(['auth']);
+    // Student Management (List and Add only)
+    Route::resource('students', StudentController::class)->only(['index', 'create', 'store']);
 
-Route::middleware('auth')->group(function () {
+    // Profile Routes
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
